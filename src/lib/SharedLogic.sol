@@ -43,8 +43,14 @@ contract SharedLogic is ConstructorLogic {
             // Load from sender's current balance.
             let fromBalance := sload(fromBalanceSlot)
 
-            // Revert if amount is zero or exceeds balance.
-            if or(iszero(amount), gt(amount, fromBalance)) {
+            // Check for zero amount first (separate error path)
+            if iszero(amount) {
+                mstore(0x00, 0x1f2a2005) // `ZeroAmount()`.
+                revert(0x1c, 0x04)
+            }
+
+            // Then check for insufficient balance
+            if gt(amount, fromBalance) {
                 mstore(0x00, 0xf4d678b8) // `InsufficientBalance()`.
                 revert(0x1c, 0x04)
             }
